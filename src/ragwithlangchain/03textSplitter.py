@@ -177,9 +177,39 @@ def markdown_splitter():
     pass
 
 def code_splitter():
+
+    python_splitter = RecursiveCharacterTextSplitter.from_language(
+        language=Language.PYTHON,
+        chunk_size=500,
+        chunk_overlap=50
+    )
+    chunks = python_splitter.split_text(SAMPLE_CODE)
+    print(f"Python Code Splitter produced {len(chunks)} chunks.")
+    for i, chunk in enumerate(chunks):
+        print(f"--- Chunk {i} ---")
+        print(f" Content: {chunk[:200] if len(chunk) > 200 else chunk}\n")
     pass
 
 def document_splitter():
+
+    from langchain_community.document_loaders import PyPDFLoader
+    from langchain_core.documents import Document
+
+    loader = PyPDFLoader("../docs/langchain_demo.pdf")
+    docs = loader.load()
+    print(f"Loaded {len(docs)} documents from PDF.")
+
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=500,
+        chunk_overlap=50
+    )
+    split_docs = splitter.split_documents(docs)
+
+    print(f"Split into {len(split_docs)} chunks.")
+    print(f"\nFirst chunk metadata: {split_docs[0].metadata}")
+    print(f"First chunk content: {split_docs[0].page_content[:200]}...")
+    print(f"\nLast chunk metadata: {split_docs[-1].metadata}")
+
     pass
 
 if __name__ == "__main__":
@@ -188,8 +218,8 @@ if __name__ == "__main__":
     # chunk_size_comparison()
     #overlap_importance()
     # print("=== Markdown Header Text Splitter ===")
-     markdown_splitter()
+    #  markdown_splitter()
     # print("=== Code Splitter ===")
     # code_splitter()
     # print("=== Document Splitter from PDF ===")
-    # document_splitter()
+    document_splitter()
